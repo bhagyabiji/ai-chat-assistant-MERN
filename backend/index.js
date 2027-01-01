@@ -21,7 +21,7 @@ app.get("/", (req, res) => {
 // Chat API
 app.post("/api/chat", async (req, res) => {
   try {
-    const { message } = req.body;
+    const { message, previousId } = req.body;
 
     if (!message || !message.trim()) {
       return res.status(400).json({
@@ -31,7 +31,8 @@ app.post("/api/chat", async (req, res) => {
 
     const interaction = await ai.interactions.create({
       model: "gemini-3.8-flash",
-      input: message
+      input: message,
+      previous_interaction_id: previousId || undefined
     });
 
     res.json({
@@ -41,9 +42,11 @@ app.post("/api/chat", async (req, res) => {
 
   } catch (error) {
     console.error("Gemini error:", error);
+    console.error("Status:", error.status);
+    console.error("Details:", error);
 
     res.status(500).json({
-      error: "Failed to get response from Gemini"
+      error: error.message
     });
   }
 });
