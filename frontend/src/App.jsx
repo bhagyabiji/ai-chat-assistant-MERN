@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import "./App.css";
 
 function App() {
@@ -12,8 +12,30 @@ function App() {
   ]);
 
   const [previousId, setPreviousId] = useState(null);
+  function clearChat() {
+    setMessages([
+      {
+        role: "assistant",
+        text: "Hello! How can I help you today?"
+      }
+    ]);
+
+    setPreviousId(null);
+    setError("");
+    setMessage("");
+  }
+
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const chatEndRef = useRef(null);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({
+      behavior: "smooth"
+    });
+  }, [messages, loading, error]);
 
   async function handleSend() {
     if (!message.trim() || loading) return;
@@ -63,7 +85,10 @@ function App() {
 
   return (
     <div className="app">
-      <h1>AI Chat Assistant</h1>
+      <div className="header">
+        <h1>AI Chat Assistant</h1>
+        <button onClick={clearChat}>Clear Chat</button>
+      </div>
 
       <div className="chat-box">
         {messages.map((msg, index) => (
@@ -89,6 +114,8 @@ function App() {
             Error: {error}
           </div>
         )}
+        <div ref={chatEndRef}></div>
+
       </div>
 
       <div className="input-area">
